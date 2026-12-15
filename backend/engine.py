@@ -51,6 +51,11 @@ def classify(t):
     m=classifier(); p=m.predict_proba([t])[0]; i=int(p.argmax())
     return str(m.classes_[i]),float(p[i])
 def builtin_search(t):
+    # Abstain on unsupported informational or action requests even if they mention an IT keyword.
+    if re.search(r"\b(?:what is|define|write|compose|summarize|translate|poem|weather|capital of|explain how|create a script|generate code)\b",t,re.I):
+        return []
+    if not re.search(r"\b(?:error|fail\w*|cannot|can.t|not|unable|offline|slow|timeout|missing|locked|lost|forgot|stuck|crash\w*|low|full|blank|disconnect\w*|denied|outage|issue|problem|warning|expired|unavailable|reset|809)\b",t,re.I):
+        return []
     q=HASH.transform([t]); bodies=[title+" "+keys.replace("|"," ")+" "+" ".join(steps) for _,title,keys,steps in RUNBOOKS]
     scores=(HASH.transform(bodies) @ q.T).toarray().ravel()
     found=[]
@@ -86,6 +91,7 @@ def intake(s):
     if RISK.search(t): flags.append("security_or_unsafe_request")
     return trace(s,"Intake & safety","Flagged" if flags else "Input checked",issue=t,risk=flags)
 def vision(s):
+    if s.get("risk"): return trace(s,"Vision extraction","Skipped: flagged input",observations="")
     if not s.get("image"): return trace(s,"Vision extraction","Skipped: no screenshot",observations="")
     if not s.get("consent") or not gemini_ready(): return trace(s,"Vision extraction","Skipped: consent or vision provider unavailable",observations="")
     try:
@@ -122,7 +128,10 @@ def resolution(s):
     if s.get("consent") and text_ready():
         try:
             raw=generate(PROMPT.format(issue=s["issue"],options=json.dumps(options)))
-            ids=json.loads(raw.strip().removeprefix("json").strip().strip(chr(96)).strip())
+            clean=raw.strip()
+            if clean.startswith(chr(96)*3):
+                clean=clean.split("\n",1)[-1].rsplit(chr(96)*3,1)[0].strip()
+            ids=json.loads(clean)
             if not isinstance(ids,list) or not ids or len(ids)>8 or not all(isinstance(i,str) and any(o["id"]==i for o in options) for i in ids): raise ValueError("Invalid selections")
             steps=[next(o for o in options if o["id"]==i) for i in dict.fromkeys(ids)]
             return trace(s,"Resolution generation","LLM selected approved steps",steps=steps,mode="llm")
@@ -134,7 +143,7 @@ def validation(s):
     valid=bool(s.get("steps")) and not s.get("risk") and s.get("priority")=="P3" and all(any(o["source"]==r["id"] and o["text"] in r.get("steps",[]) for r in s.get("sources",[])) for o in s.get("steps",[]))
     # Unrecognized classifier results and screenshots without usable observations need human review.
     valid=valid and s.get("category")!="Unknown" and (not s.get("image") or bool(s.get("observations")))
-    return trace(s,"Grounding & validation","Approved evidence matched" if valid else "Review required",approved=valid)
+    return trace(s,"Grounding & validation","Approved evidence matched" if valid else "Review required",approved=valid,steps=s.get("steps",[]) if valid else [])
 def finalize(s):
     return trace(s,"Human review / finalize","Recommendation ready" if s.get("approved") else "Sent to analyst",status="recommendation_ready" if s.get("approved") else "review_pending",reason=s.get("reason") or ("" if s.get("approved") else "Evidence, confidence or policy requires review"))
 def build():

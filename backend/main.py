@@ -81,7 +81,7 @@ def execute(id:str,consent:bool=Form(False),screenshot:UploadFile|None=File(None
             result=run(p["title"]+" "+p["description"],p["affected"],consent,image)
             result["status"]=result.get("status","review_pending")
         except Exception:
-            logging.exception("Workflow failed")
+            logging.warning("Workflow failed; ticket sent to review")
             result={"status":"review_pending","reason":"Workflow failed; analyst review required","steps":[],"sources":[],"trace":[],"mode":"failed"}
         result.update(id=str(uuid.uuid4()),created_at=now(),latency_ms=round((time.perf_counter()-start)*1000),actor=a["id"])
         updated=change(id,a,v+1,{"status":result["status"],"runs":p["runs"]+[result],"history":p["history"]+[{"at":now(),"actor":a["id"],"event":result["status"]}]})

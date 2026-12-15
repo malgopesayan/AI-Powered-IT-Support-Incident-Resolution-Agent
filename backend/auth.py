@@ -29,7 +29,7 @@ def current(authorization:str=Header(default="")):
         id=r.json()["id"]
     except HTTPException: raise
     except Exception: raise HTTPException(503,"Authentication service unavailable")
-    admin=os.getenv("ADMIN_IDS","").split(","); analysts=os.getenv("ANALYST_IDS","").split(",")
+    admin=[x.strip() for x in os.getenv("ADMIN_IDS","").split(",")]; analysts=[x.strip() for x in os.getenv("ANALYST_IDS","").split(",")]
     return {"id":id,"role":"admin" if id in admin else "analyst" if id in analysts else "employee"}
 def require(actor,*roles):
     if actor["role"] not in roles: raise HTTPException(403,"Insufficient permissions")
