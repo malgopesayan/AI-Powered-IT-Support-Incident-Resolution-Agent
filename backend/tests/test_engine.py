@@ -5,6 +5,13 @@ os.environ["ALLOW_LOCAL_DEMO"]="true"
 from fastapi.testclient import TestClient
 from main import app
 from engine import run, classify
+import pytest
+from store import initialize
+
+@pytest.fixture(autouse=True)
+def init_test_database():
+    initialize()
+
 def test_known():
     out=run("VPN error 809 cannot connect VPN")
     assert out["category"]=="Network"
