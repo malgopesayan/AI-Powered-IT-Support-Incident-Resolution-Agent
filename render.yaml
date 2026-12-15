@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: resolveai-api
+    name: ai-powered-it-support-incident
     runtime: python
     plan: free
     rootDir: backend
@@ -20,6 +20,12 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_TEXT_MODEL
+        value: nvidia/nemotron-3-ultra-550b-a55b
+      - key: NVIDIA_VISION_MODEL
+        value: nvidia/nemotron-3.5-super-vl-120b-a12b
       - key: ADMIN_IDS
         sync: false
       - key: ANALYST_IDS
@@ -32,7 +38,7 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL
-        sync: false
+        value: https://ai-powered-it-support-incident.onrender.com
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_PUBLISHABLE_KEY

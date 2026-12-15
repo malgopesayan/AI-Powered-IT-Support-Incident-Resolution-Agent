@@ -9,7 +9,8 @@ from PIL import Image, ImageOps
 from pypdf import PdfReader
 from auth import MODE, DEMO, demo_login, current, require
 from store import initialize, POSTGRES, create_ticket, list_tickets, get_ticket, change, now, knowledge_list, add_knowledge, approve_knowledge
-from engine import run, sanitize, gemini_ready, text_ready, embedding_model, VERSION
+from engine import run, sanitize, vision_ready, text_ready, text_model, vision_model, embedding_model, VERSION
+from fastapi.responses import HTMLResponse
 from knowledge import RUNBOOKS
 LIMIT=threading.BoundedSemaphore(2)
 @asynccontextmanager
@@ -41,10 +42,13 @@ def ticket(id,a):
     r=get_ticket(id,a)
     if not r: raise HTTPException(404,"Ticket not found")
     return r
+@app.get("/",response_class=HTMLResponse,include_in_schema=False)
+def root():
+    return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ResolveAI API</title><style>body{margin:0;background:#0b1020;color:#e7edf8;font:16px system-ui;display:grid;min-height:100vh;place-items:center}main{max-width:600px;margin:24px;padding:32px;border:1px solid #26344b;border-radius:18px;background:#141d30}h1{margin:0 0 12px}p{color:#a9b8d1;line-height:1.6}a{display:inline-block;margin:8px 10px 0 0;padding:10px 14px;background:#263b74;color:#e7edf8;border-radius:8px;text-decoration:none}.ok{color:#64d8b2;font-weight:bold}</style></head><body><main><p class="ok">● API running</p><h1>ResolveAI Backend</h1><p>IT Support &amp; Incident Resolution Agent. FastAPI · LangGraph · NVIDIA Nemotron · PostgreSQL / pgvector.</p><p>The frontend is hosted separately as a static site. Use the links below for API status and documentation.</p><a href="/health">Health check</a><a href="/docs">Swagger API</a><a href="/api/config">Configuration</a></main></body></html>"""
 @app.get("/health")
 def health(): return {"status":"ok","mode":MODE}
 @app.get("/api/config")
-def config(): return {"mode":MODE,"demo_login":DEMO,"database":"postgresql" if POSTGRES else "sqlite","llm":text_ready(),"vision":gemini_ready(),"semantic_embeddings":bool(embedding_model()),"version":VERSION}
+def config(): return {"mode":MODE,"demo_login":DEMO,"database":"postgresql" if POSTGRES else "sqlite","llm":text_ready(),"vision":vision_ready(),"semantic_embeddings":bool(embedding_model()),"version":VERSION,"llm_provider":"NVIDIA NIM","text_model":text_model(),"vision_model":vision_model(),"embedding_provider":"Gemini" if embedding_model() else "local lexical"}
 @app.post("/api/auth/demo")
 def login(body:Login): return {"access_token":demo_login(body.role,body.password)}
 @app.get("/api/me")

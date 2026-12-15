@@ -5,13 +5,13 @@ import {Activity,ArrowRight,BookOpen,CheckCircle2,ChevronRight,Clock3,FileText,L
 import './style.css';
 
 type Actor={id:string;role:'employee'|'analyst'|'admin'};
-type Config={mode:string;demo_login:boolean;database:string;llm:boolean;vision:boolean;semantic_embeddings:boolean;version:string};
+type Config={mode:string;demo_login:boolean;database:string;llm:boolean;vision:boolean;semantic_embeddings:boolean;version:string;llm_provider?:string;text_model?:string;vision_model?:string;embedding_provider?:string};
 type Source={id:string;title:string;score:number;method:string;steps:string[];excerpt?:string};
 type Run={id:string;category?:string;confidence?:number;priority?:string;status:string;reason?:string;mode:string;steps:{id:string;source:string;text:string}[];sources:Source[];trace:{node:string;detail:string;at:number}[];observations?:string;latency_ms:number;created_at:string;approved?:boolean};
 type Ticket={id:string;title:string;description:string;affected:number;owner:string;status:string;created_at:string;updated_at:string;runs:Run[];history:{at:string;actor:string;event:string;note?:string}[]};
 type Doc={id:string;title:string;content:string;status:string;embedding_model?:string};
 type Metrics={tickets:number;runs:number;resolved:number;pending:number;escalated:number;categories:Record<string,number>;median_latency_ms:number|null;scope:string};
-const API=(import.meta.env.VITE_API_URL||'http://localhost:8000').replace(/\/$/,'');
+const API=(import.meta.env.VITE_API_URL||(import.meta.env.DEV?'http://localhost:8000':'https://ai-powered-it-support-incident.onrender.com')).replace(/\/$/,'');
 const supa=import.meta.env.VITE_SUPABASE_URL&&import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?createClient(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY):null;
 const date=(v:string)=>new Date(v).toLocaleString();
 const human=(v:string)=>v.replaceAll('_',' ');

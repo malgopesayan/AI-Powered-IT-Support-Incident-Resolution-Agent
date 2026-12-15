@@ -19,7 +19,10 @@ In frontend: `npm install`, `npm run build`.
 A CI workflow runs these checks on push if Actions is enabled.
 
 ## Deployment
-See [Render + Supabase setup](docs/DEPLOYMENT.md). Backend and frontend are separate Render services. Do not expose secrets in frontend variables. The schema must be applied before hosted startup. Supabase and Gemini/Groq free eligibility and quotas are account-dependent.
+See [Render + Supabase setup](docs/DEPLOYMENT.md). Backend and frontend are separate Render services. Do not expose secrets in frontend variables. The schema must be applied before hosted startup. Supabase and NVIDIA hosted API free eligibility and quotas are account-dependent.
 
 ## Scope
 Synthetic IT data only. No external command execution, remote access, password resets, real corporate integration or guarantee of hallucination-free output. Custom documents are retrieved for evidence and require human review; only preapproved built-in steps are eligible for automatic recommendations.
+
+## NVIDIA Nemotron inference
+Text: `nvidia/nemotron-3-ultra-550b-a55b`. Vision: `nvidia/nemotron-3.5-super-vl-120b-a12b`. Set `NVIDIA_API_KEY` on backend only. Production frontend defaults to https://ai-powered-it-support-incident.onrender.com. Gemini is optional for embeddings only.
